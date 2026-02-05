@@ -1,0 +1,65 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String?
+  passwordHash String
+  createdAt    DateTime @default(now())
+  groups       Group[]  @relation("UserGroups")
+}
+
+model Group {
+  id           String        @id @default(cuid())
+  name         String
+  ownerId      String
+  owner        User          @relation("UserGroups", fields: [ownerId], references: [id], onDelete: Cascade)
+  participants Participant[]
+  expenses     Expense[]
+  createdAt    DateTime      @default(now())
+}
+
+model Participant {
+  id         String    @id @default(cuid())
+  groupId    String
+  group      Group     @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  userId     String?
+  user       User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+  name       String
+  color      String?
+  avatarUrl  String?
+  isPrimary  Boolean   @default(false)
+  createdAt  DateTime  @default(now())
+  paid       Expense[] @relation("Payer")
+  splits     ExpenseSplit[]
+}
+
+model Expense {
+  id          String         @id @default(cuid())
+  groupId     String
+  group       Group          @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  payerId     String
+  payer       Participant    @relation("Payer", fields: [payerId], references: [id])
+  amountCents Int            // store money in cents for precise rounding
+  description String
+  date        DateTime
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  splits      ExpenseSplit[]
+}
+
+model ExpenseSplit {
+  id            String      @id @default(cuid())
+  expenseId     String
+  expense       Expense     @relation(fields: [expenseId], references: [id], onDelete: Cascade)
+  participantId String
+  participant   Participant @relation(fields: [participantId], references: [id], onDelete: Cascade)
+  shareCents    Int
+}
