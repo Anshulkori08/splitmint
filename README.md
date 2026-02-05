@@ -1,36 +1,47 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# SplitMint – Your Gateway to Karbon
 
-## Getting Started
+SplitMint is a group expense-splitting web app built for the Karbon hackathon.
 
-First, run the development server:
+## Tech Stack
+
+- Next.js 14 (App Router, TypeScript)
+- PostgreSQL (NeonDB / Supabase) + Prisma
+- JWT auth with email/password
+- TailwindCSS
+- (Optional) OpenAI API for MintSense (NL → structured expense)
+
+## Features
+
+1. **Authentication**
+   - Email registration & login
+2. **Groups**
+   - Create groups (primary user + up to 3 participants)
+   - Edit group name
+   - Cascade delete with all participants and expenses
+3. **Participants**
+   - Add / edit participants in a group
+   - Safe removal with linked-expense checks
+4. **Expenses**
+   - Add/edit/delete expenses with description, amount, date, payer, participants
+   - Split modes: equal, custom amount, percentage
+   - Automatic balance recalculation with consistent rounding
+5. **Balance Engine**
+   - Computes per-participant net balance
+   - Minimal settlement suggestions (“who pays whom how much”)
+6. **Visualizations**
+   - Summary cards (total spent, you owe, owed to you)
+   - Balance table with color-coded amounts
+   - Expense list with payer and split details
+7. **Search & Filters**
+   - Filter expenses by text, participant, amount range, date range
+8. **MintSense (optional)**
+   - Natural language → structured expense via OpenAI
+   - Auto-categorization & readable summaries
+
+## Running locally
 
 ```bash
+npm install
+npx prisma migrate dev
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
-
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+# open http://localhost:3000
